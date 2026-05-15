@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peter Adel — Financial Intelligence & Data Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050810;
+  --bg2: #080d1a;
+  --bg3: #0c1225;
+  --gold: #f0b429;
+  --gold2: #ffd166;
+  --cyan: #00d4ff;
+  --cyan2: #7efff5;
+  --red: #ff4d6d;
+  --green: #06d6a0;
+  --text: #e8eaf6;
+  --muted: #6b7fa3;
+  --border: rgba(240,180,41,0.15);
+  --glass: rgba(255,255,255,0.03);
+  --glass-border: rgba(255,255,255,0.08);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+#cursor {
+  position: fixed; width:12px; height:12px;
+  background: var(--gold); border-radius:50%;
+  pointer-events:none; z-index:9999;
+  transition: transform 0.15s ease, opacity 0.15s;
+  mix-blend-mode: screen;
+}
+#cursor-ring {
+  position: fixed; width:36px; height:36px;
+  border: 1px solid rgba(240,180,41,0.5); border-radius:50%;
+  pointer-events:none; z-index:9998;
+  transition: transform 0.35s cubic-bezier(0.23,1,0.32,1), width 0.2s, height 0.2s;
+}
+
+/* GRID OVERLAY */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(240,180,41,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240,180,41,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events:none; z-index:0;
+}
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  padding: 20px 5%;
+  display:flex; justify-content:space-between; align-items:center;
+  background: linear-gradient(to bottom, rgba(5,8,16,0.95), transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(240,180,41,0.08);
+  transition: all 0.3s;
+}
+nav.scrolled {
+  background: rgba(5,8,16,0.97);
+  border-bottom-color: rgba(240,180,41,0.2);
+}
+.nav-logo {
+  font-family:'Syne', sans-serif; font-weight:800; font-size:1.1rem;
+  color: var(--gold); letter-spacing:2px; text-transform:uppercase;
+  text-decoration:none;
+}
+.nav-logo span { color: var(--cyan); }
+.nav-links { display:flex; gap:32px; list-style:none; }
+.nav-links a {
+  color: var(--muted); font-size:0.7rem; letter-spacing:2px;
+  text-transform:uppercase; text-decoration:none;
+  transition: color 0.3s;
+  position:relative;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:-4px; left:0; right:0; height:1px;
+  background: var(--gold); transform:scaleX(0); transition:transform 0.3s;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { transform:scaleX(1); }
+.nav-cta {
+  padding: 8px 20px; border: 1px solid var(--gold);
+  color: var(--gold); font-size:0.65rem; letter-spacing:2px;
+  text-transform:uppercase; text-decoration:none;
+  transition: all 0.3s;
+  font-family:'DM Mono', monospace;
+}
+.nav-cta:hover { background: var(--gold); color: var(--bg); }
+
+/* HERO */
+#hero {
+  position:relative; min-height:100vh;
+  display:flex; align-items:center;
+  padding: 120px 5% 80px;
+  overflow:hidden;
+}
+#particles-canvas {
+  position:absolute; inset:0; z-index:0;
+}
+.hero-glow {
+  position:absolute; width:600px; height:600px;
+  background: radial-gradient(circle, rgba(240,180,41,0.12) 0%, transparent 70%);
+  top:-100px; right:-100px; pointer-events:none; z-index:0;
+}
+.hero-glow2 {
+  position:absolute; width:400px; height:400px;
+  background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+  bottom:50px; left:-50px; pointer-events:none; z-index:0;
+}
+.hero-content { position:relative; z-index:1; max-width:900px; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  padding: 6px 16px; border: 1px solid rgba(0,212,255,0.3);
+  background: rgba(0,212,255,0.06); border-radius:2px;
+  font-size:0.6rem; letter-spacing:3px; text-transform:uppercase;
+  color: var(--cyan); margin-bottom:32px;
+  animation: fadeInUp 0.8s ease forwards;
+}
+.hero-badge::before {
+  content:''; width:6px; height:6px; background:var(--cyan);
+  border-radius:50%; animation:pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hero-name {
+  font-family:'Syne', sans-serif; font-weight:800;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height:0.95; letter-spacing:-2px;
+  animation: fadeInUp 0.8s 0.1s ease both;
+}
+.hero-name .line1 { display:block; color: var(--text); }
+.hero-name .line2 { display:block; color: var(--gold); }
+
+.hero-title {
+  font-family:'Instrument Serif', serif; font-style:italic;
+  font-size: clamp(1rem, 2.5vw, 1.6rem);
+  color: var(--muted); margin: 20px 0 8px;
+  animation: fadeInUp 0.8s 0.2s ease both;
+}
+.hero-desc {
+  font-size:0.8rem; line-height:1.9; color: var(--muted);
+  max-width:580px; margin-bottom:48px;
+  animation: fadeInUp 0.8s 0.3s ease both;
+}
+.hero-desc span { color: var(--gold); }
+
+.hero-btns {
+  display:flex; gap:16px; flex-wrap:wrap;
+  animation: fadeInUp 0.8s 0.4s ease both;
+}
+.btn-primary {
+  padding: 14px 32px; background: var(--gold);
+  color: var(--bg); font-family:'DM Mono', monospace;
+  font-size:0.7rem; letter-spacing:2px; text-transform:uppercase;
+  text-decoration:none; font-weight:500;
+  transition: all 0.3s; position:relative; overflow:hidden;
+}
+.btn-primary::before {
+  content:''; position:absolute; inset:0;
+  background: var(--gold2); transform:translateX(-100%);
+  transition:transform 0.3s;
+}
+.btn-primary:hover::before { transform:translateX(0); }
+.btn-primary span { position:relative; }
+.btn-secondary {
+  padding: 14px 32px; border: 1px solid rgba(255,255,255,0.15);
+  color: var(--text); font-family:'DM Mono', monospace;
+  font-size:0.7rem; letter-spacing:2px; text-transform:uppercase;
+  text-decoration:none;
+  transition: all 0.3s;
+}
+.btn-secondary:hover { border-color:var(--gold); color:var(--gold); }
+
+.hero-stats {
+  display:flex; gap:40px; margin-top:64px; flex-wrap:wrap;
+  animation: fadeInUp 0.8s 0.5s ease both;
+}
+.hero-stat { }
+.hero-stat-num {
+  font-family:'Syne', sans-serif; font-weight:800;
+  font-size:2rem; color: var(--gold); line-height:1;
+}
+.hero-stat-label {
+  font-size:0.6rem; color:var(--muted); letter-spacing:2px;
+  text-transform:uppercase; margin-top:4px;
+}
+
+.hero-right {
+  position:absolute; right:5%; top:50%; transform:translateY(-50%);
+  z-index:1; display:flex; flex-direction:column; gap:12px;
+  animation: fadeInRight 1s 0.5s ease both;
+}
+.ticker-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  padding: 12px 18px; backdrop-filter:blur(10px);
+  min-width:200px;
+}
+.ticker-label { font-size:0.55rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase; }
+.ticker-value { font-family:'Syne', sans-serif; font-weight:700; font-size:1.1rem; }
+.ticker-change { font-size:0.6rem; }
+.pos { color:var(--green); } .neg { color:var(--red); }
+
+@keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInRight { from{opacity:0;transform:translate(30px,-50%)} to{opacity:1;transform:translate(0,-50%)} }
+
+/* SECTION COMMON */
+section { position:relative; z-index:1; }
+.container { max-width:1200px; margin:0 auto; padding:0 5%; }
+.section-pad { padding: 100px 0; }
+
+.section-tag {
+  font-size:0.6rem; letter-spacing:3px; text-transform:uppercase;
+  color:var(--cyan); margin-bottom:12px; display:flex; align-items:center; gap:10px;
+}
+.section-tag::before { content:''; width:30px; height:1px; background:var(--cyan); }
+.section-title {
+  font-family:'Syne', sans-serif; font-weight:800;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height:1.05; letter-spacing:-1px;
+}
+.section-title em { font-style:italic; color:var(--gold); font-family:'Instrument Serif', serif; }
+.section-divider {
+  width:60px; height:2px; background: linear-gradient(to right, var(--gold), transparent);
+  margin: 20px 0 40px;
+}
+
+/* ABOUT */
+#about { background: var(--bg2); }
+.about-grid { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.about-text p {
+  font-size:0.82rem; line-height:1.9; color:var(--muted); margin-bottom:20px;
+}
+.about-text p strong { color:var(--text); font-weight:500; }
+.about-highlights { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:32px; }
+.highlight-item {
+  padding: 20px; border: 1px solid var(--border);
+  background: var(--glass); position:relative; overflow:hidden;
+  transition: border-color 0.3s;
+}
+.highlight-item:hover { border-color: var(--gold); }
+.highlight-item::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(to right, var(--gold), transparent);
+}
+.hi-num {
+  font-family:'Syne', sans-serif; font-weight:800; font-size:1.8rem;
+  color:var(--gold);
+}
+.hi-label { font-size:0.6rem; color:var(--muted); letter-spacing:1px; margin-top:4px; }
+
+.about-visual { position:relative; }
+.terminal {
+  background: #020409; border: 1px solid rgba(240,180,41,0.2);
+  font-size:0.72rem; line-height:1.8; padding:32px;
+  position:relative; overflow:hidden;
+}
+.terminal::before {
+  content:'● ● ●'; position:absolute; top:12px; left:16px;
+  color:var(--muted); font-size:0.7rem; letter-spacing:4px;
+}
+.terminal-line { color:var(--muted); }
+.terminal-line .cmd { color:var(--cyan); }
+.terminal-line .val { color:var(--gold); }
+.terminal-line .ok { color:var(--green); }
+.terminal-line .comment { color:#3d4f6e; }
+.cursor-blink {
+  display:inline-block; width:8px; height:14px;
+  background:var(--gold); animation:blink 1s step-end infinite;
+  vertical-align:middle; margin-left:4px;
+}
+@keyframes blink { 50%{opacity:0} }
+
+/* SKILLS */
+#skills { background: var(--bg); }
+.skills-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:2px; margin-top:48px; }
+.skill-category {
+  background:var(--bg2); padding:32px;
+  border: 1px solid rgba(255,255,255,0.04);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.skill-category:hover { border-color:var(--gold); transform:translateY(-4px); }
+.skill-cat-title {
+  font-family:'Syne', sans-serif; font-weight:700; font-size:0.75rem;
+  letter-spacing:2px; text-transform:uppercase; color:var(--gold);
+  margin-bottom:20px; display:flex; align-items:center; gap:10px;
+}
+.skill-cat-title span { width:20px; height:1px; background:var(--gold); }
+.skill-bars { display:flex; flex-direction:column; gap:12px; }
+.skill-bar-item { }
+.skill-bar-top { display:flex; justify-content:space-between; margin-bottom:5px; }
+.skill-bar-name { font-size:0.65rem; color:var(--text); letter-spacing:1px; }
+.skill-bar-pct { font-size:0.6rem; color:var(--muted); }
+.skill-bar-track {
+  height:2px; background:rgba(255,255,255,0.06); position:relative;
+}
+.skill-bar-fill {
+  height:100%; background: linear-gradient(to right, var(--gold), var(--gold2));
+  width:0; transition: width 1.2s cubic-bezier(0.23,1,0.32,1);
+  position:relative;
+}
+.skill-bar-fill::after {
+  content:''; position:absolute; right:0; top:50%;
+  transform:translateY(-50%); width:6px; height:6px;
+  background:var(--gold); border-radius:50%;
+}
+
+/* PROJECTS */
+#projects { background: var(--bg2); }
+.projects-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:24px; margin-top:48px; }
+.project-card {
+  background: var(--bg3); border: 1px solid rgba(255,255,255,0.06);
+  position:relative; overflow:hidden;
+  transition: border-color 0.4s, transform 0.4s;
+  cursor:none;
+}
+.project-card:hover { border-color:var(--gold); transform:translateY(-6px); }
+.project-card::before {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(135deg, rgba(240,180,41,0.05), transparent 50%);
+  opacity:0; transition:opacity 0.4s;
+}
+.project-card:hover::before { opacity:1; }
+
+.project-cover {
+  height:180px; position:relative; overflow:hidden;
+  background: var(--bg);
+  display:flex; align-items:center; justify-content:center;
+}
+.project-cover-bg {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:5rem; opacity:0.08;
+}
+.project-cover-label {
+  position:absolute; top:12px; left:12px;
+  padding: 4px 10px; font-size:0.55rem; letter-spacing:2px;
+  text-transform:uppercase;
+}
+.label-ai { background:rgba(0,212,255,0.15); border:1px solid rgba(0,212,255,0.3); color:var(--cyan); }
+.label-fin { background:rgba(240,180,41,0.1); border:1px solid rgba(240,180,41,0.3); color:var(--gold); }
+.label-bi { background:rgba(6,214,160,0.1); border:1px solid rgba(6,214,160,0.3); color:var(--green); }
+
+.mini-chart { width:100%; height:80px; }
+.project-body { padding:24px; }
+.project-title {
+  font-family:'Syne', sans-serif; font-weight:700; font-size:1rem;
+  margin-bottom:8px; color:var(--text);
+}
+.project-problem {
+  font-size:0.68rem; color:var(--muted); line-height:1.7;
+  margin-bottom:16px;
+}
+.project-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+.tag {
+  padding: 3px 10px; font-size:0.55rem; letter-spacing:1px;
+  border: 1px solid rgba(255,255,255,0.1); color:var(--muted);
+  text-transform:uppercase; border-radius:2px;
+}
+.project-impact {
+  padding: 12px; background: rgba(240,180,41,0.05);
+  border-left: 2px solid var(--gold); margin-bottom:16px;
+  font-size:0.65rem; color:var(--gold); line-height:1.6;
+}
+.project-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.btn-sm {
+  padding: 7px 14px; font-size:0.58rem; letter-spacing:1px;
+  text-transform:uppercase; text-decoration:none;
+  transition: all 0.3s; font-family:'DM Mono', monospace;
+}
+.btn-sm-gold { border:1px solid var(--gold); color:var(--gold); }
+.btn-sm-gold:hover { background:var(--gold); color:var(--bg); }
+.btn-sm-outline { border:1px solid rgba(255,255,255,0.15); color:var(--muted); }
+.btn-sm-outline:hover { border-color:var(--text); color:var(--text); }
+
+/* SHOWCASE */
+#showcase { background:var(--bg); }
+.gallery-grid {
+  display:grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap:12px; margin-top:48px;
+}
+.gallery-item {
+  position:relative; overflow:hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--bg2);
+  cursor:none;
+}
+.gallery-item:first-child { grid-row: span 2; }
+.gallery-thumb {
+  width:100%; height:100%; min-height:200px;
+  object-fit:cover; display:block;
+  filter: saturate(0.8) brightness(0.85);
+  transition: transform 0.6s ease, filter 0.4s;
+}
+.gallery-item:hover .gallery-thumb { transform:scale(1.04); filter:saturate(1) brightness(1); }
+.gallery-overlay {
+  position:absolute; inset:0;
+  background: linear-gradient(to top, rgba(5,8,16,0.9) 0%, transparent 60%);
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:20px; opacity:0; transition:opacity 0.4s;
+}
+.gallery-item:hover .gallery-overlay { opacity:1; }
+.gallery-overlay-title { font-family:'Syne', sans-serif; font-weight:700; font-size:0.85rem; }
+.gallery-overlay-sub { font-size:0.6rem; color:var(--gold); letter-spacing:1px; margin-top:4px; }
+
+/* EXPERIENCE */
+#experience { background:var(--bg2); }
+.timeline { position:relative; padding-left:40px; margin-top:48px; }
+.timeline::before {
+  content:''; position:absolute; left:6px; top:0; bottom:0;
+  width:1px; background: linear-gradient(to bottom, var(--gold), transparent);
+}
+.timeline-item { position:relative; margin-bottom:48px; }
+.timeline-dot {
+  position:absolute; left:-40px; top:4px;
+  width:14px; height:14px; border-radius:50%;
+  border: 2px solid var(--gold); background:var(--bg);
+}
+.timeline-dot.active { background:var(--gold); box-shadow: 0 0 15px rgba(240,180,41,0.5); }
+.timeline-date {
+  font-size:0.6rem; color:var(--gold); letter-spacing:2px;
+  text-transform:uppercase; margin-bottom:8px;
+}
+.timeline-role {
+  font-family:'Syne', sans-serif; font-weight:700; font-size:1.1rem;
+  margin-bottom:4px;
+}
+.timeline-company { font-size:0.7rem; color:var(--cyan); letter-spacing:1px; margin-bottom:12px; }
+.timeline-desc { font-size:0.72rem; color:var(--muted); line-height:1.8; }
+.timeline-achievements { margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; }
+.achievement-badge {
+  padding: 4px 12px; background:rgba(240,180,41,0.08);
+  border:1px solid rgba(240,180,41,0.2); font-size:0.58rem;
+  color:var(--gold); letter-spacing:1px;
+}
+
+/* SERVICES */
+#services { background:var(--bg); }
+.services-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:2px; margin-top:48px; }
+.service-card {
+  padding:36px 28px; background:var(--bg2);
+  border:1px solid rgba(255,255,255,0.04);
+  position:relative; overflow:hidden;
+  transition: border-color 0.3s;
+}
+.service-card:hover { border-color: rgba(240,180,41,0.4); }
+.service-card::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+  background: linear-gradient(to right, var(--gold), var(--cyan));
+  transform:scaleX(0); transition:transform 0.4s; transform-origin:left;
+}
+.service-card:hover::after { transform:scaleX(1); }
+.service-icon { font-size:2rem; margin-bottom:20px; }
+.service-title {
+  font-family:'Syne', sans-serif; font-weight:700; font-size:0.9rem;
+  letter-spacing:1px; margin-bottom:12px;
+}
+.service-desc { font-size:0.68rem; color:var(--muted); line-height:1.8; }
+
+/* TESTIMONIALS */
+#testimonials { background:var(--bg2); }
+.testi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:24px; margin-top:48px; }
+.testi-card {
+  padding:32px; background:var(--bg3);
+  border:1px solid rgba(255,255,255,0.06);
+  position:relative; transition:border-color 0.3s;
+}
+.testi-card:hover { border-color:var(--gold); }
+.testi-quote {
+  font-size:3rem; color:var(--gold); opacity:0.3;
+  font-family:'Instrument Serif', serif; line-height:1;
+  margin-bottom:16px;
+}
+.testi-text { font-size:0.75rem; color:var(--muted); line-height:1.9; margin-bottom:24px; font-style:italic; }
+.testi-author { display:flex; align-items:center; gap:12px; }
+.testi-avatar {
+  width:40px; height:40px; border-radius:50%;
+  background: linear-gradient(135deg, var(--gold), var(--cyan));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne', sans-serif; font-weight:800; font-size:0.8rem; color:var(--bg);
+}
+.testi-name { font-size:0.72rem; color:var(--text); font-weight:500; }
+.testi-pos { font-size:0.58rem; color:var(--muted); letter-spacing:1px; margin-top:2px; }
+.testi-stars { color:var(--gold); font-size:0.65rem; margin-bottom:4px; }
+
+/* CONTACT */
+#contact { background:var(--bg); }
+.contact-wrapper {
+  display:grid; grid-template-columns:1fr 1fr; gap:80px;
+  align-items:start; margin-top:48px;
+}
+.contact-info h3 {
+  font-family:'Syne', sans-serif; font-weight:700; font-size:1.5rem;
+  margin-bottom:16px;
+}
+.contact-info p { font-size:0.75rem; color:var(--muted); line-height:1.9; margin-bottom:32px; }
+.contact-links { display:flex; flex-direction:column; gap:12px; }
+.contact-link {
+  display:flex; align-items:center; gap:16px;
+  padding:16px 20px; border:1px solid rgba(255,255,255,0.07);
+  background:var(--glass); text-decoration:none;
+  transition: all 0.3s; color:var(--text);
+}
+.contact-link:hover { border-color:var(--gold); background:rgba(240,180,41,0.05); }
+.contact-link-icon { font-size:1.2rem; }
+.contact-link-info { }
+.contact-link-label { font-size:0.58rem; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+.contact-link-val { font-size:0.72rem; color:var(--text); margin-top:2px; }
+.contact-link-arr { margin-left:auto; color:var(--gold); font-size:1rem; }
+
+.contact-form { }
+.form-group { margin-bottom:20px; }
+.form-label { display:block; font-size:0.6rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; }
+.form-input, .form-textarea {
+  width:100%; background:var(--bg2); border:1px solid rgba(255,255,255,0.08);
+  color:var(--text); padding:14px 16px; font-family:'DM Mono', monospace;
+  font-size:0.75rem; outline:none; transition:border-color 0.3s;
+}
+.form-input:focus, .form-textarea:focus { border-color:var(--gold); }
+.form-textarea { height:120px; resize:vertical; }
+.form-submit {
+  width:100%; padding:16px; background:var(--gold);
+  color:var(--bg); font-family:'DM Mono', monospace;
+  font-size:0.7rem; letter-spacing:2px; text-transform:uppercase;
+  border:none; cursor:none; font-weight:500;
+  transition:all 0.3s;
+}
+.form-submit:hover { background:var(--gold2); }
+
+/* FOOTER */
+footer {
+  background:var(--bg2); border-top:1px solid rgba(240,180,41,0.1);
+  padding:40px 5%;
+}
+.footer-inner {
+  max-width:1200px; margin:0 auto;
+  display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:20px;
+}
+.footer-logo { font-family:'Syne', sans-serif; font-weight:800; color:var(--gold); letter-spacing:2px; font-size:0.9rem; }
+.footer-copy { font-size:0.6rem; color:var(--muted); letter-spacing:1px; }
+.footer-links { display:flex; gap:24px; }
+.footer-links a { font-size:0.6rem; color:var(--muted); text-decoration:none; letter-spacing:1px; transition:color 0.3s; }
+.footer-links a:hover { color:var(--gold); }
+
+/* SCROLL REVEAL */
+.reveal { opacity:0; transform:translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* KPI STRIP */
+.kpi-strip {
+  background:var(--bg3); border-top:1px solid rgba(240,180,41,0.1);
+  border-bottom:1px solid rgba(240,180,41,0.1);
+  padding:20px 5%; overflow:hidden; position:relative;
+}
+.kpi-ticker {
+  display:flex; gap:60px; animation:tickerScroll 25s linear infinite;
+  white-space:nowrap;
+}
+.kpi-item { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+.kpi-item-label { font-size:0.58rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase; }
+.kpi-item-val { font-family:'Syne', sans-serif; font-weight:700; color:var(--gold); font-size:0.9rem; }
+.kpi-sep { color:rgba(255,255,255,0.1); }
+@keyframes tickerScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* MOBILE */
+@media (max-width:768px) {
+  .hero-right { display:none; }
+  .about-grid { grid-template-columns:1fr; gap:40px; }
+  .gallery-grid { grid-template-columns:1fr; }
+  .gallery-item:first-child { grid-row:auto; }
+  .contact-wrapper { grid-template-columns:1fr; gap:40px; }
+  nav .nav-links { display:none; }
+  .projects-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">P<span>.</span>ADEL</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#services">Services</a></li>
+  </ul>
+  <a href="mailto:peteradel27@gmail.com" class="nav-cta">Hire Me</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="particles-canvas"></canvas>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Available for Projects</div>
+    <h1 class="hero-name">
+      <span class="line1">Peter</span>
+      <span class="line2">Adel</span>
+    </h1>
+    <p class="hero-title">Senior Financial Data Analyst & Automation Architect</p>
+    <p class="hero-desc">
+      Transforming complex financial data into <span>actionable intelligence</span>.
+      7+ years building AI-powered dashboards, profitability engines, and
+      automated reporting systems that drive <span>real business decisions</span>.
+    </p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary"><span>View My Work</span></a>
+      <a href="mailto:peteradel27@gmail.com" class="btn-secondary">Get In Touch</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="7">0</div>
+        <div class="hero-stat-label">Years Experience</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="97">0</div>
+        <div class="hero-stat-label">Hotels Served</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="15">0</div>
+        <div class="hero-stat-label">Live Dashboards</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="95">0</div>
+        <div class="hero-stat-label">Budget Accuracy %</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="ticker-card">
+      <div class="ticker-label">Net Profit USD</div>
+      <div class="ticker-value" style="color:var(--green)">+$30,385</div>
+      <div class="ticker-change pos">↑ 6.2% vs target</div>
+    </div>
+    <div class="ticker-card">
+      <div class="ticker-label">Hotels Analyzed</div>
+      <div class="ticker-value">97</div>
+      <div class="ticker-change" style="color:var(--cyan)">Across Egypt</div>
+    </div>
+    <div class="ticker-card">
+      <div class="ticker-label">Attrition Rate</div>
+      <div class="ticker-value" style="color:var(--red)">16%</div>
+      <div class="ticker-change neg">↓ HR Action Needed</div>
+    </div>
+    <div class="ticker-card">
+      <div class="ticker-label">Margin Accuracy</div>
+      <div class="ticker-value" style="color:var(--gold)">95%</div>
+      <div class="ticker-change pos">↑ Forecasting</div>
+    </div>
+  </div>
+</section>
+
+<!-- KPI STRIP -->
+<div class="kpi-strip">
+  <div class="kpi-ticker">
+    <div class="kpi-item"><span class="kpi-item-label">Total Revenue Analyzed</span><span class="kpi-item-val">$490K+</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">Dashboards Built</span><span class="kpi-item-val">15+</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">Tools</span><span class="kpi-item-val">Power BI · Excel · Python · SQL</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">Budget Accuracy</span><span class="kpi-item-val">95%</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">Years in Finance</span><span class="kpi-item-val">7+</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">AI Models Deployed</span><span class="kpi-item-val">4</span></div>
+    <!-- duplicate for infinite scroll -->
+    <div class="kpi-item"><span class="kpi-item-label">Total Revenue Analyzed</span><span class="kpi-item-val">$490K+</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">Dashboards Built</span><span class="kpi-item-val">15+</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">Tools</span><span class="kpi-item-val">Power BI · Excel · Python · SQL</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">Budget Accuracy</span><span class="kpi-item-val">95%</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">Years in Finance</span><span class="kpi-item-val">7+</span></div>
+    <div class="kpi-item"><span class="kpi-item-label">AI Models Deployed</span><span class="kpi-item-val">4</span></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="section-pad">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <div class="section-tag">About</div>
+        <h2 class="section-title">Where <em>Finance</em> Meets Intelligence</h2>
+        <div class="section-divider"></div>
+        <p>I am a Senior Accountant turned Financial Data Architect with <strong>7+ years</strong> at Full Concept Entertainment, Hurghada — where I built complete accounting systems from scratch and evolved them into real-time AI-powered decision engines.</p>
+        <p>My work sits at the intersection of <strong>financial rigor and data engineering</strong>. I don't just report numbers — I build systems that explain them, predict them, and alert you when they go wrong.</p>
+        <p>From a <strong>DUE analysis flagging USD losses masked by EGP FX gains</strong>, to an Art Studio P&L Dashboard tracking $490K across 97 hotels — I build tools that give leadership the confidence to act fast.</p>
+        <div class="about-highlights">
+          <div class="highlight-item">
+            <div class="hi-num" data-count="7">0</div>
+            <div class="hi-label">Years Senior Experience</div>
+          </div>
+          <div class="highlight-item">
+            <div class="hi-num" data-count="97">0</div>
+            <div class="hi-label">Hotels Served</div>
+          </div>
+          <div class="highlight-item">
+            <div class="hi-num" data-count="490">0</div>
+            <div class="hi-label">K Revenue Tracked</div>
+          </div>
+          <div class="highlight-item">
+            <div class="hi-num" data-count="95">0</div>
+            <div class="hi-label">% Budget Accuracy</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual reveal">
+        <div class="terminal">
+          <br>
+          <div class="terminal-line"><span class="comment"># Peter Adel — Financial Intelligence Profile</span></div>
+          <div class="terminal-line">&nbsp;</div>
+          <div class="terminal-line"><span class="cmd">profile</span> = {</div>
+          <div class="terminal-line">&nbsp; <span class="cmd">"role"</span>: <span class="val">"Senior Financial Analyst"</span>,</div>
+          <div class="terminal-line">&nbsp; <span class="cmd">"specialization"</span>: <span class="val">"AI Dashboards & Automation"</span>,</div>
+          <div class="terminal-line">&nbsp; <span class="cmd">"years_exp"</span>: <span class="val">7</span>,</div>
+          <div class="terminal-line">&nbsp; <span class="cmd">"location"</span>: <span class="val">"Hurghada, Egypt"</span>,</div>
+          <div class="terminal-line">&nbsp; <span class="cmd">"tools"</span>: [<span class="val">"Power BI"</span>, <span class="val">"Python"</span>, <span class="val">"SQL"</span>],</div>
+          <div class="terminal-line">&nbsp; <span class="cmd">"accuracy"</span>: <span class="val">"95%"</span>,</div>
+          <div class="terminal-line">}</div>
+          <div class="terminal-line">&nbsp;</div>
+          <div class="terminal-line"><span class="cmd">run</span>(profile.impact)</div>
+          <div class="terminal-line"><span class="ok">✓ FX Risk Detection: ACTIVE</span></div>
+          <div class="terminal-line"><span class="ok">✓ Profit Decision Engine: LIVE</span></div>
+          <div class="terminal-line"><span class="ok">✓ Hotel P&L Dashboard: 97 Hotels</span></div>
+          <div class="terminal-line"><span class="ok">✓ HR Attrition Analytics: DEPLOYED</span></div>
+          <div class="terminal-line">&nbsp;</div>
+          <div class="terminal-line"><span class="val">Status:</span> <span class="ok">Available for Projects</span><span class="cursor-blink"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Capabilities</div>
+      <h2 class="section-title">The <em>Stack</em> Behind the Results</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-category reveal">
+        <div class="skill-cat-title"><span></span>Analytics & BI</div>
+        <div class="skill-bars">
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Power BI</span><span class="skill-bar-pct">95%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Tableau</span><span class="skill-bar-pct">82%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="82"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Looker Studio</span><span class="skill-bar-pct">80%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="80"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Dashboard Design</span><span class="skill-bar-pct">97%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="97"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="skill-category reveal">
+        <div class="skill-cat-title"><span></span>Finance & Modeling</div>
+        <div class="skill-bars">
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Financial Modeling</span><span class="skill-bar-pct">95%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Profitability Analysis</span><span class="skill-bar-pct">98%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="98"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Budgeting & Forecasting</span><span class="skill-bar-pct">95%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">FX Risk Analysis</span><span class="skill-bar-pct">90%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="90"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="skill-category reveal">
+        <div class="skill-cat-title"><span></span>Engineering & Dev</div>
+        <div class="skill-bars">
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Microsoft Excel / VBA</span><span class="skill-bar-pct">97%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="97"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Python</span><span class="skill-bar-pct">78%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="78"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">SQL</span><span class="skill-bar-pct">85%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">HTML/CSS/JS Dashboards</span><span class="skill-bar-pct">88%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="88"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="skill-category reveal">
+        <div class="skill-cat-title"><span></span>Automation & AI</div>
+        <div class="skill-bars">
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Power Automate</span><span class="skill-bar-pct">85%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">AI Reporting Systems</span><span class="skill-bar-pct">87%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="87"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Decision Engines</span><span class="skill-bar-pct">90%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="90"></div></div>
+          </div>
+          <div class="skill-bar-item">
+            <div class="skill-bar-top"><span class="skill-bar-name">Oracle ERP</span><span class="skill-bar-pct">80%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="80"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Featured Work</div>
+      <h2 class="section-title">Systems Built for <em>Real Decisions</em></h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="projects-grid">
+
+      <!-- P1: AI Financial Dashboard -->
+      <div class="project-card reveal">
+        <div class="project-cover" style="background:linear-gradient(135deg,#050810,#0a1628)">
+          <div class="project-cover-bg">🧠</div>
+          <svg class="mini-chart" viewBox="0 0 300 80"><polyline points="0,60 40,45 80,50 120,25 160,30 200,15 240,20 300,5" fill="none" stroke="#f0b429" stroke-width="2"/><polyline points="0,60 40,45 80,50 120,25 160,30 200,15 240,20 300,5" fill="url(#g1)" stroke="none" opacity="0.2"/><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0b429"/><stop offset="100%" stop-color="transparent"/></linearGradient></defs></svg>
+          <div class="project-cover-label label-ai">AI System</div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">AI Financial Dashboard</div>
+          <div class="project-problem">Full P&L system with AI summaries, FX impact alerts, risk scoring, and what-if pricing simulations for an entertainment company with 97 hotel clients.</div>
+          <div class="project-tags">
+            <span class="tag">HTML/JS</span><span class="tag">Anthropic API</span><span class="tag">FX Analysis</span><span class="tag">Decision Engine</span>
+          </div>
+          <div class="project-impact">📈 Detected $11,217 USD loss masked by EGP FX gain — saved from invisible financial bleed.</div>
+          <div class="project-btns">
+            <a href="#" class="btn-sm btn-sm-gold">Live Demo</a>
+            <a href="#" class="btn-sm btn-sm-outline">Case Study</a>
+            <a href="#" class="btn-sm btn-sm-outline">GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- P2: Hotel Performance -->
+      <div class="project-card reveal">
+        <div class="project-cover" style="background:linear-gradient(135deg,#050810,#0c1820)">
+          <div class="project-cover-bg">🏨</div>
+          <svg class="mini-chart" viewBox="0 0 300 80"><rect x="20" y="20" width="35" height="55" fill="#00d4ff" opacity="0.7"/><rect x="70" y="35" width="35" height="40" fill="#00d4ff" opacity="0.5"/><rect x="120" y="10" width="35" height="65" fill="#00d4ff" opacity="0.8"/><rect x="170" y="28" width="35" height="47" fill="#00d4ff" opacity="0.6"/><rect x="220" y="15" width="35" height="60" fill="#00d4ff" opacity="0.75"/></svg>
+          <div class="project-cover-label label-bi">Analytics</div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">Art Studio P&L Dashboard</div>
+          <div class="project-problem">Multi-department financial dashboard tracking $490K revenue across 97 hotels with dual-currency (USD/EGP), expense breakdowns, and department profitability.</div>
+          <div class="project-tags">
+            <span class="tag">HTML</span><span class="tag">Multi-Currency</span><span class="tag">P&L Analysis</span>
+          </div>
+          <div class="project-impact">💡 6.2% net profit on $490K with department-level USD/EGP status tracking in real time.</div>
+          <div class="project-btns">
+            <a href="#" class="btn-sm btn-sm-gold">Live Demo</a>
+            <a href="#" class="btn-sm btn-sm-outline">Case Study</a>
+            <a href="#" class="btn-sm btn-sm-outline">GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- P3: Power BI Super Store -->
+      <div class="project-card reveal">
+        <div class="project-cover" style="background:linear-gradient(135deg,#0a0a05,#1a1208)">
+          <div class="project-cover-bg">🛒</div>
+          <svg class="mini-chart" viewBox="0 0 300 80"><circle cx="60" cy="40" r="35" fill="none" stroke="#f0b429" stroke-width="8" stroke-dasharray="90 130" transform="rotate(-90 60 40)"/><circle cx="60" cy="40" r="35" fill="none" stroke="#3d4f6e" stroke-width="8" stroke-dasharray="130 90" stroke-dashoffset="-90" transform="rotate(-90 60 40)"/><line x1="130" y1="15" x2="290" y2="15" stroke="#f0b429" stroke-width="2"/><line x1="130" y1="35" x2="250" y2="35" stroke="#3d4f6e" stroke-width="2"/><line x1="130" y1="55" x2="270" y2="55" stroke="#3d4f6e" stroke-width="2"/></svg>
+          <div class="project-cover-label label-fin">Power BI</div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">Super Store Sales Dashboard</div>
+          <div class="project-problem">Multi-page Power BI report with city/branch/gender drill-downs, key influencers, and KPI cards for a Myanmar retail chain with 1,000 transactions.</div>
+          <div class="project-tags">
+            <span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Retail Analytics</span>
+          </div>
+          <div class="project-impact">📊 Identified Branch B as lowest performer; recommended city-level pricing adjustment.</div>
+          <div class="project-btns">
+            <a href="#" class="btn-sm btn-sm-gold">Live Demo</a>
+            <a href="#" class="btn-sm btn-sm-outline">Case Study</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- P4: HR Attrition -->
+      <div class="project-card reveal">
+        <div class="project-cover" style="background:linear-gradient(135deg,#0c0508,#1a0810)">
+          <div class="project-cover-bg">👥</div>
+          <svg class="mini-chart" viewBox="0 0 300 80"><rect x="10" y="50" width="20" height="25" fill="#ff4d6d" opacity="0.8"/><rect x="40" y="30" width="20" height="45" fill="#ff4d6d" opacity="0.7"/><rect x="70" y="40" width="20" height="35" fill="#ff4d6d" opacity="0.6"/><rect x="100" y="20" width="20" height="55" fill="#ff4d6d" opacity="0.9"/><rect x="130" y="35" width="20" height="40" fill="#ff4d6d" opacity="0.7"/><polyline points="20,50 50,30 80,40 110,20 140,35 200,45 260,55" fill="none" stroke="#06d6a0" stroke-width="2"/></svg>
+          <div class="project-cover-label label-ai">HR Analytics</div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">HR Attrition Intelligence System</div>
+          <div class="project-problem">9-page Power BI report analyzing 1,470 employees across attrition drivers: satisfaction, distance, job level, education, and service years.</div>
+          <div class="project-tags">
+            <span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">HR Analytics</span>
+          </div>
+          <div class="project-impact">🔍 R&D dept had 133 attritions — highest risk; employees with 0-10 years = 77% of exits.</div>
+          <div class="project-btns">
+            <a href="#" class="btn-sm btn-sm-gold">Live Demo</a>
+            <a href="#" class="btn-sm btn-sm-outline">Case Study</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- P5: Pricing Decision Engine -->
+      <div class="project-card reveal">
+        <div class="project-cover" style="background:linear-gradient(135deg,#050a10,#0a1520)">
+          <div class="project-cover-bg">⚡</div>
+          <svg class="mini-chart" viewBox="0 0 300 80"><line x1="0" y1="40" x2="300" y2="40" stroke="#3d4f6e" stroke-width="1" stroke-dasharray="4"/><polyline points="0,70 50,55 100,45 150,25 200,30 250,15 300,10" fill="none" stroke="#06d6a0" stroke-width="2.5"/><circle cx="150" cy="25" r="5" fill="#06d6a0"/><text x="155" y="20" fill="#06d6a0" font-size="8">Break-even</text></svg>
+          <div class="project-cover-label label-fin">Decision Engine</div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">Profitability Decision Engine</div>
+          <div class="project-problem">Real-time pricing intelligence system with STOP/WARNING/OK alerts, break-even calculations, FX masking detection, and what-if simulation sliders.</div>
+          <div class="project-tags">
+            <span class="tag">JavaScript</span><span class="tag">Pricing AI</span><span class="tag">Risk Scoring</span>
+          </div>
+          <div class="project-impact">🚨 Flagged 6 operations losing money in USD with no FX cover — immediate executive action triggered.</div>
+          <div class="project-btns">
+            <a href="#" class="btn-sm btn-sm-gold">Live Demo</a>
+            <a href="#" class="btn-sm btn-sm-outline">Case Study</a>
+            <a href="#" class="btn-sm btn-sm-outline">GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- P6: Global Health Dashboard -->
+      <div class="project-card reveal">
+        <div class="project-cover" style="background:linear-gradient(135deg,#050810,#0c1225)">
+          <div class="project-cover-bg">🌍</div>
+          <svg class="mini-chart" viewBox="0 0 300 80"><rect x="10" y="10" width="18" height="65" fill="#00d4ff" opacity="0.9"/><rect x="32" y="20" width="18" height="55" fill="#00d4ff" opacity="0.8"/><rect x="54" y="30" width="18" height="45" fill="#00d4ff" opacity="0.7"/><rect x="76" y="15" width="18" height="60" fill="#00d4ff" opacity="0.85"/><rect x="98" y="25" width="18" height="50" fill="#00d4ff" opacity="0.75"/><line x1="150" y1="5" x2="290" y2="5" stroke="#f0b429" stroke-width="1"/><line x1="150" y1="25" x2="280" y2="25" stroke="#3d4f6e" stroke-width="1"/><line x1="150" y1="45" x2="270" y2="45" stroke="#3d4f6e" stroke-width="1"/></svg>
+          <div class="project-cover-label label-bi">Global Analytics</div>
+        </div>
+        <div class="project-body">
+          <div class="project-title">Global Health Cancer Analytics</div>
+          <div class="project-problem">Power BI dashboard analyzing stomach cancer rates across 5 continents, 158 countries, with population trends (1988-2010) and blood/cholesterol correlations.</div>
+          <div class="project-tags">
+            <span class="tag">Power BI</span><span class="tag">Global Data</span><span class="tag">Health Analytics</span>
+          </div>
+          <div class="project-impact">🌐 Asia had 3.7x higher avg. cancer rates vs other continents — visualized clearly for policy insight.</div>
+          <div class="project-btns">
+            <a href="#" class="btn-sm btn-sm-gold">Live Demo</a>
+            <a href="#" class="btn-sm btn-sm-outline">Case Study</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section id="showcase" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Visual Portfolio</div>
+      <h2 class="section-title">Dashboard <em>Gallery</em></h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="gallery-grid reveal">
+      <div class="gallery-item">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='500' viewBox='0 0 600 500'%3E%3Crect width='600' height='500' fill='%23050810'/%3E%3Crect x='20' y='20' width='560' height='60' rx='4' fill='%230c1225'/%3E%3Ctext x='40' y='58' fill='%23f0b429' font-family='monospace' font-size='18' font-weight='bold'%3EArt Studio P%26L Dashboard%3C/text%3E%3Crect x='20' y='100' width='130' height='80' rx='4' fill='%230c1225'/%3E%3Ctext x='40' y='130' fill='%2306d6a0' font-family='monospace' font-size='11'%3ENET PROFIT%3C/text%3E%3Ctext x='40' y='165' fill='%2306d6a0' font-family='monospace' font-size='22' font-weight='bold'%3E$30K%3C/text%3E%3Crect x='165' y='100' width='130' height='80' rx='4' fill='%230c1225'/%3E%3Ctext x='185' y='130' fill='%23f0b429' font-family='monospace' font-size='11'%3EREVENUE%3C/text%3E%3Ctext x='185' y='165' fill='%23f0b429' font-family='monospace' font-size='22' font-weight='bold'%3E$490K%3C/text%3E%3Crect x='310' y='100' width='130' height='80' rx='4' fill='%230c1225'/%3E%3Ctext x='330' y='130' fill='%2300d4ff' font-family='monospace' font-size='11'%3EHOTELS%3C/text%3E%3Ctext x='330' y='165' fill='%2300d4ff' font-family='monospace' font-size='22' font-weight='bold'%3E97%3C/text%3E%3Crect x='455' y='100' width='125' height='80' rx='4' fill='%230c1225'/%3E%3Ctext x='475' y='130' fill='%23ff4d6d' font-family='monospace' font-size='11'%3EEXPENSES%3C/text%3E%3Ctext x='475' y='165' fill='%23ff4d6d' font-family='monospace' font-size='22' font-weight='bold'%3E$459K%3C/text%3E%3Crect x='20' y='200' width='350' height='180' rx='4' fill='%230c1225'/%3E%3Ctext x='40' y='230' fill='%23f0b429' font-family='monospace' font-size='12'%3EMonthly Income vs Expenses%3C/text%3E%3Cline x1='40' y1='350' x2='350' y2='350' stroke='%233d4f6e' stroke-width='1'/%3E%3Crect x='60' y='280' width='30' height='70' fill='%2300d4ff' opacity='0.7'/%3E%3Crect x='100' y='290' width='30' height='60' fill='%23ff4d6d' opacity='0.7'/%3E%3Crect x='160' y='270' width='30' height='80' fill='%2300d4ff' opacity='0.7'/%3E%3Crect x='200' y='285' width='30' height='65' fill='%23ff4d6d' opacity='0.7'/%3E%3Crect x='260' y='260' width='30' height='90' fill='%2300d4ff' opacity='0.7'/%3E%3Crect x='300' y='278' width='30' height='72' fill='%23ff4d6d' opacity='0.7'/%3E%3Crect x='385' y='200' width='195' height='180' rx='4' fill='%230c1225'/%3E%3Ccircle cx='480' cy='290' r='70' fill='none' stroke='%23f0b429' stroke-width='25' stroke-dasharray='220 220' opacity='0.8'/%3E%3Ccircle cx='480' cy='290' r='70' fill='none' stroke='%2300d4ff' stroke-width='25' stroke-dasharray='120 320' stroke-dashoffset='-220' opacity='0.6'/%3E%3Ctext x='460' y='285' fill='%23e8eaf6' font-family='monospace' font-size='10'%3EIncome%3C/text%3E%3Ctext x='455' y='300' fill='%23e8eaf6' font-family='monospace' font-size='10'%3Eby Dept%3C/text%3E%3Crect x='20' y='400' width='560' height='80' rx='4' fill='%230c1225'/%3E%3Ctext x='40' y='430' fill='%23f0b429' font-family='monospace' font-size='11'%3EDepartment Breakdown%3C/text%3E%3Ctext x='40' y='455' fill='%2306d6a0' font-family='monospace' font-size='10'%3ESingers: +$122K ● Shows: +$18K ● Belly Dancer: +$4.4K%3C/text%3E%3Ctext x='40' y='472' fill='%23ff4d6d' font-family='monospace' font-size='10'%3EBranch Employers: -$820K ● Other: -$1.6M (EGP FX impact)%3C/text%3E%3C/svg%3E" class="gallery-thumb" alt="Art Studio Dashboard">
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-title">Art Studio P&L Dashboard</div>
+          <div class="gallery-overlay-sub">$490K Multi-Currency · 97 Hotels · Jan–Apr 2026</div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240'%3E%3Crect width='400' height='240' fill='%23050d14'/%3E%3Ctext x='20' y='35' fill='%23f0b429' font-family='monospace' font-size='14' font-weight='bold'%3ESales Dashboard%3C/text%3E%3Crect x='20' y='55' width='80' height='50' rx='3' fill='%230c1225'/%3E%3Ctext x='30' y='75' fill='%23e8eaf6' font-family='monospace' font-size='9'%3EProfit%3C/text%3E%3Ctext x='30' y='95' fill='%23f0b429' font-family='monospace' font-size='16' font-weight='bold'%3E8.22K%3C/text%3E%3Crect x='110' y='55' width='80' height='50' rx='3' fill='%230c1225'/%3E%3Ctext x='120' y='75' fill='%23e8eaf6' font-family='monospace' font-size='9'%3EQuantity%3C/text%3E%3Ctext x='120' y='95' fill='%2300d4ff' font-family='monospace' font-size='16' font-weight='bold'%3E6K%3C/text%3E%3Crect x='200' y='55' width='180' height='50' rx='3' fill='%230c1225'/%3E%3Ctext x='215' y='75' fill='%23e8eaf6' font-family='monospace' font-size='9'%3ENet Profit by Branch%3C/text%3E%3Crect x='215' y='85' width='40' height='15' fill='%23f0b429' opacity='0.8'/%3E%3Crect x='260' y='90' width='40' height='10' fill='%23f0b429' opacity='0.6'/%3E%3Crect x='305' y='88' width='40' height='12' fill='%23f0b429' opacity='0.5'/%3E%3Crect x='20' y='120' width='180' height='100' rx='3' fill='%230c1225'/%3E%3Ccircle cx='80' cy='175' r='35' fill='none' stroke='%23f0b429' stroke-width='15' stroke-dasharray='110 110'/%3E%3Ccircle cx='80' cy='175' r='35' fill='none' stroke='%23ff4d6d' stroke-width='15' stroke-dasharray='110 110' stroke-dashoffset='-110'/%3E%3Ctext x='115' y='160' fill='%23e8eaf6' font-family='monospace' font-size='8'%3EFemale 48%%3C/text%3E%3Ctext x='115' y='175' fill='%23e8eaf6' font-family='monospace' font-size='8'%3EMale 52%%3C/text%3E%3Crect x='210' y='120' width='170' height='100' rx='3' fill='%230c1225'/%3E%3Ctext x='225' y='145' fill='%23f0b429' font-family='monospace' font-size='9'%3ESales by City%3C/text%3E%3Crect x='225' y='155' width='50' height='8' fill='%23f0b429' opacity='0.7'/%3E%3Crect x='225' y='168' width='40' height='8' fill='%2300d4ff' opacity='0.7'/%3E%3Crect x='225' y='181' width='60' height='8' fill='%2306d6a0' opacity='0.7'/%3E%3C/svg%3E" class="gallery-thumb" alt="Super Store Dashboard">
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-title">Super Store Sales Dashboard</div>
+          <div class="gallery-overlay-sub">Power BI · Retail Analytics · DAX</div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240'%3E%3Crect width='400' height='240' fill='%230a0510'/%3E%3Ctext x='20' y='35' fill='%23ff4d6d' font-family='monospace' font-size='13' font-weight='bold'%3EHR Attrition Dashboard%3C/text%3E%3Crect x='20' y='50' width='90' height='45' rx='3' fill='%230c0815'/%3E%3Ctext x='30' y='68' fill='%23e8eaf6' font-family='monospace' font-size='8'%3ETotal Employees%3C/text%3E%3Ctext x='30' y='88' fill='%23e8eaf6' font-family='monospace' font-size='18' font-weight='bold'%3E1470%3C/text%3E%3Crect x='120' y='50' width='90' height='45' rx='3' fill='%230c0815'/%3E%3Ctext x='130' y='68' fill='%23e8eaf6' font-family='monospace' font-size='8'%3EAttrition%3C/text%3E%3Ctext x='130' y='88' fill='%23ff4d6d' font-family='monospace' font-size='18' font-weight='bold'%3E16%%3C/text%3E%3Crect x='220' y='50' width='80' height='45' rx='3' fill='%230c0815'/%3E%3Ctext x='230' y='68' fill='%23e8eaf6' font-family='monospace' font-size='8'%3EActive%3C/text%3E%3Ctext x='230' y='88' fill='%2306d6a0' font-family='monospace' font-size='18' font-weight='bold'%3E1233%3C/text%3E%3Crect x='20' y='110' width='180' height='90' rx='3' fill='%230c0815'/%3E%3Ctext x='35' y='130' fill='%23ff4d6d' font-family='monospace' font-size='9'%3EAttrition by Dept%3C/text%3E%3Ccircle cx='65' cy='165' r='28' fill='none' stroke='%23ff4d6d' stroke-width='8' stroke-dasharray='60 120'/%3E%3Ccircle cx='65' cy='165' r='28' fill='none' stroke='%23f0b429' stroke-width='8' stroke-dasharray='50 130' stroke-dashoffset='-60'/%3E%3Ccircle cx='65' cy='165' r='28' fill='none' stroke='%2300d4ff' stroke-width='8' stroke-dasharray='10 170' stroke-dashoffset='-110'/%3E%3Ctext x='110' y='153' fill='%23e8eaf6' font-family='monospace' font-size='8'%3ER%26D: 133%3C/text%3E%3Ctext x='110' y='167' fill='%23e8eaf6' font-family='monospace' font-size='8'%3ESales: 92%3C/text%3E%3Ctext x='110' y='181' fill='%23e8eaf6' font-family='monospace' font-size='8'%3EHR: 12%3C/text%3E%3Crect x='210' y='110' width='170' height='90' rx='3' fill='%230c0815'/%3E%3Ctext x='225' y='130' fill='%23ff4d6d' font-family='monospace' font-size='9'%3EBy Working Years%3C/text%3E%3Crect x='225' y='140' width='120' height='8' fill='%23ff4d6d' opacity='0.9'/%3E%3Crect x='225' y='153' width='32' height='8' fill='%23ff4d6d' opacity='0.6'/%3E%3Crect x='225' y='166' width='9' height='8' fill='%23ff4d6d' opacity='0.4'/%3E%3Ctext x='350' y='148' fill='%23e8eaf6' font-family='monospace' font-size='8'%3E182%3C/text%3E%3Ctext x='260' y='161' fill='%23e8eaf6' font-family='monospace' font-size='8'%3E39%3C/text%3E%3Ctext x='237' y='174' fill='%23e8eaf6' font-family='monospace' font-size='8'%3E11%3C/text%3E%3C/svg%3E" class="gallery-thumb" alt="HR Dashboard">
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-title">HR Attrition Intelligence</div>
+          <div class="gallery-overlay-sub">Power BI · 1,470 Employees · 9 Pages</div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240'%3E%3Crect width='400' height='240' fill='%23050810'/%3E%3Crect x='10' y='10' width='380' height='40' rx='3' fill='%23ff0000' opacity='0.15' stroke='%23ff4d6d' stroke-width='1'/%3E%3Ctext x='40' y='35' fill='%23ff4d6d' font-family='monospace' font-size='14' font-weight='bold'%3E⛔ STOP — High Risk Operation%3C/text%3E%3Crect x='10' y='60' width='380' height='50' rx='3' fill='%230c1225'/%3E%3Ctext x='25' y='78' fill='%23e8eaf6' font-family='monospace' font-size='10' font-weight='bold'%3EDUE — 749 units @ $23.52%3C/text%3E%3Ctext x='25' y='95' fill='%23ff4d6d' font-family='monospace' font-size='11'%3E-$11,217 USD%3C/text%3E%3Ctext x='150' y='95' fill='%2306d6a0' font-family='monospace' font-size='11'%3E+EGP 721,882%3C/text%3E%3Ctext x='290' y='95' fill='%23f0b429' font-family='monospace' font-size='11'%3ENET +$3,221%3C/text%3E%3Crect x='10' y='120' width='185' height='55' rx='3' fill='%230c1225'/%3E%3Ctext x='25' y='138' fill='%23f0b429' font-family='monospace' font-size='9'%3EBreak-even Analysis%3C/text%3E%3Cline x1='25' y1='148' x2='180' y2='148' stroke='%233d4f6e' stroke-width='1'/%3E%3Ccircle cx='90' cy='148' r='4' fill='%23f0b429'/%3E%3Ctext x='25' y='163' fill='%23e8eaf6' font-family='monospace' font-size='8'%3ECost: $38.49%3C/text%3E%3Ctext x='100' y='163' fill='%23ff4d6d' font-family='monospace' font-size='8'%3EPrice: $23.52%3C/text%3E%3Crect x='205' y='120' width='185' height='55' rx='3' fill='%230c1225'/%3E%3Ctext x='220' y='138' fill='%23f0b429' font-family='monospace' font-size='9'%3EFXA Impact Split%3C/text%3E%3Crect x='220' y='148' width='80' height='12' fill='%2300d4ff' opacity='0.7'/%3E%3Crect x='300' y='148' width='75' height='12' fill='%2306d6a0' opacity='0.7'/%3E%3Ctext x='220' y='170' fill='%23e8eaf6' font-family='monospace' font-size='8'%3EUSD 46%%3C/text%3E%3Ctext x='300' y='170' fill='%23e8eaf6' font-family='monospace' font-size='8'%3EEGP 54%%3C/text%3E%3Crect x='10' y='185' width='380' height='45' rx='3' fill='rgba(240,180,41,0.05)' stroke='%23f0b429' stroke-width='1' opacity='0.5'/%3E%3Ctext x='25' y='205' fill='%23f0b429' font-family='monospace' font-size='9'%3E💡 Increase price by $14.98 to reach break-even%3C/text%3E%3Ctext x='25' y='222' fill='%236b7fa3' font-family='monospace' font-size='8'%3EMargin: -38.9% → Target: $46.19 → Portfolio Health: 9/100%3C/text%3E%3C/svg%3E" class="gallery-thumb" alt="Decision Engine">
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-title">AI Profitability Decision Engine</div>
+          <div class="gallery-overlay-sub">FX Risk · Pricing AI · STOP Alerts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Career Timeline</div>
+      <h2 class="section-title">7 Years of <em>Financial Impact</em></h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-dot active"></div>
+        <div class="timeline-date">March 2018 – Present · 7+ Years</div>
+        <div class="timeline-role">Senior Accountant & Financial Analyst</div>
+        <div class="timeline-company">Full Concept Entertainment · Hurghada, Egypt</div>
+        <div class="timeline-desc">Built the company's entire financial infrastructure from scratch — chart of accounts, ledgers, P&L systems, budget models. Evolved into a full AI-powered analytics department. Now runs 97-hotel P&L dashboards, pricing decision engines, and FX risk monitoring systems in real time.</div>
+        <div class="timeline-achievements">
+          <span class="achievement-badge">AI Dashboard System</span>
+          <span class="achievement-badge">95% Budget Accuracy</span>
+          <span class="achievement-badge">$490K Revenue Tracked</span>
+          <span class="achievement-badge">FX Risk Engine</span>
+          <span class="achievement-badge">97 Hotels Analyzed</span>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">July 2017 – March 2018</div>
+        <div class="timeline-role">Accountant</div>
+        <div class="timeline-company">Meka Trade Company · Cairo, Egypt</div>
+        <div class="timeline-desc">Processed accounting transactions using Oracle ERP. Audited accounts and customer bills, prepared sales invoices, and supported monthly financial reporting cycles.</div>
+        <div class="timeline-achievements">
+          <span class="achievement-badge">Oracle ERP</span>
+          <span class="achievement-badge">Invoice Management</span>
+          <span class="achievement-badge">Financial Reconciliation</span>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">January 2016 – July 2017</div>
+        <div class="timeline-role">Accountant</div>
+        <div class="timeline-company">El Alnboli Company · Qena, Egypt</div>
+        <div class="timeline-desc">Audited sales invoices and representative transactions, recorded customer indebtedness, managed collections, and contributed to monthly financial reconciliation processes.</div>
+        <div class="timeline-achievements">
+          <span class="achievement-badge">Sales Auditing</span>
+          <span class="achievement-badge">Collections Management</span>
+          <span class="achievement-badge">Ledger Accuracy</span>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">July 2009 – July 2013</div>
+        <div class="timeline-role">Bachelor of Commerce</div>
+        <div class="timeline-company">South Valley University · Qena, Egypt</div>
+        <div class="timeline-desc">Foundation in financial accounting, business analysis, economics, and commerce principles. Followed by ICDL certification and Professional Data Analysis certification (Machinfy, 2023-2024).</div>
+        <div class="timeline-achievements">
+          <span class="achievement-badge">B.Com Degree</span>
+          <span class="achievement-badge">ICDL Certified</span>
+          <span class="achievement-badge">Professional Data Analysis</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">What I Deliver</div>
+      <h2 class="section-title">Services Built for <em>Business Leaders</em></h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon">📊</div>
+        <div class="service-title">Financial Reporting Systems</div>
+        <div class="service-desc">Complete P&L infrastructure with automated month-end close, variance analysis, and management reporting — built to scale from startup to enterprise.</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🧠</div>
+        <div class="service-title">AI Dashboard Development</div>
+        <div class="service-desc">Interactive HTML/JS dashboards powered by AI summaries, risk scoring, and decision engines that give executives answers — not just data.</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">⚡</div>
+        <div class="service-title">Excel & Workflow Automation</div>
+        <div class="service-desc">VBA macros, Power Query pipelines, and Power Automate workflows that eliminate repetitive tasks and deliver reports at the click of a button.</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">💹</div>
+        <div class="service-title">Pricing & Profitability Analysis</div>
+        <div class="service-desc">Break-even modeling, margin optimization, FX impact analysis, and pricing intelligence systems that protect your profits in volatile currency environments.</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🎯</div>
+        <div class="service-title">KPI & BI Systems</div>
+        <div class="service-desc">Power BI, Tableau, and Looker Studio dashboards with custom DAX measures, drill-throughs, and real-time data connections for any industry.</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🔍</div>
+        <div class="service-title">Data Analysis & Visualization</div>
+        <div class="service-desc">Python and SQL-powered data pipelines that clean, transform, and visualize complex datasets into clear stories for non-technical stakeholders.</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">📈</div>
+        <div class="service-title">Budgeting & Forecasting</div>
+        <div class="service-desc">Annual budget models and rolling forecasts with scenario planning, achieving 95% accuracy in cost estimation across operational and strategic plans.</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🛡️</div>
+        <div class="service-title">Risk & FX Analysis</div>
+        <div class="service-desc">Multi-currency financial analysis identifying hidden USD losses masked by local currency gains — essential intelligence for businesses operating in volatile markets.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Client Feedback</div>
+      <h2 class="section-title">What Leaders <em>Say</em></h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">Peter built our entire financial reporting system from nothing. The AI dashboard he created saved us from a significant invisible loss — we were seeing positive EGP numbers but he showed us we were actually losing $11K in USD. Extraordinary analytical depth.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">CE</div>
+          <div>
+            <div class="testi-name">Executive Director</div>
+            <div class="testi-pos">Full Concept Entertainment · Hurghada</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">The Power BI dashboards Peter created for our HR team transformed how we make decisions. He didn't just visualize data — he identified that R&D had 4x the attrition risk of other departments and gave us specific actions to address it.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">HR</div>
+          <div>
+            <div class="testi-name">HR Director</div>
+            <div class="testi-pos">Enterprise Client · Data Analytics Project</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">Peter's budget modeling is remarkably precise — consistently hitting 95% accuracy year over year. His Excel automation cut our month-end close from 5 days to 1. He's not just an accountant, he's a financial systems architect.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">FM</div>
+          <div>
+            <div class="testi-name">Finance Manager</div>
+            <div class="testi-pos">Entertainment Industry · Cairo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Get In Touch</div>
+      <h2 class="section-title">Ready to Build <em>Something</em> Powerful?</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="contact-wrapper">
+      <div class="contact-info reveal">
+        <h3>Let's Talk Data & Finance</h3>
+        <p>Whether you need a financial dashboard, an AI reporting system, or a complete analytics infrastructure — I build solutions that give you clarity, not just charts. Available for freelance, consulting, and full-time opportunities.</p>
+        <div class="contact-links">
+          <a href="mailto:peteradel27@gmail.com" class="contact-link">
+            <span class="contact-link-icon">✉️</span>
+            <div class="contact-link-info">
+              <div class="contact-link-label">Email</div>
+              <div class="contact-link-val">peteradel27@gmail.com</div>
+            </div>
+            <span class="contact-link-arr">→</span>
+          </a>
+          <a href="https://www.linkedin.com/in/peter-adel-4b0245129" target="_blank" class="contact-link">
+            <span class="contact-link-icon">💼</span>
+            <div class="contact-link-info">
+              <div class="contact-link-label">LinkedIn</div>
+              <div class="contact-link-val">Peter Adel</div>
+            </div>
+            <span class="contact-link-arr">→</span>
+          </a>
+          <a href="tel:+201201395696" class="contact-link">
+            <span class="contact-link-icon">📱</span>
+            <div class="contact-link-info">
+              <div class="contact-link-label">WhatsApp / Phone</div>
+              <div class="contact-link-val">+20 120 139 5696</div>
+            </div>
+            <span class="contact-link-arr">→</span>
+          </a>
+          <a href="https://www.novypro.com/profile_projects/peteradel" target="_blank" class="contact-link">
+            <span class="contact-link-icon">🖥️</span>
+            <div class="contact-link-info">
+              <div class="contact-link-label">Portfolio Projects</div>
+              <div class="contact-link-val">novypro.com/peteradel</div>
+            </div>
+            <span class="contact-link-arr">→</span>
+          </a>
+        </div>
+      </div>
+      <div class="contact-form reveal">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" placeholder="John Smith">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" placeholder="john@company.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Type</label>
+          <input type="text" class="form-input" placeholder="Financial Dashboard / Analytics / Automation">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tell Me About Your Project</label>
+          <textarea class="form-textarea" placeholder="Describe your data challenge or what you're trying to build..."></textarea>
+        </div>
+        <button class="form-submit">Send Message →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">PETER ADEL</div>
+    <div class="footer-copy">© 2026 · Financial Intelligence & Data Engineering · Hurghada, Egypt</div>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/peter-adel-4b0245129" target="_blank">LinkedIn</a>
+      <a href="https://www.novypro.com/profile_projects/peteradel" target="_blank">Portfolio</a>
+      <a href="mailto:peteradel27@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// CUSTOM CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx-6+'px'; cursor.style.top=my-6+'px';
+});
+function animateRing(){
+  rx+=(mx-rx-18)*0.12; ry+=(my-ry-18)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.querySelectorAll('a,button,.project-card,.gallery-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursor.style.transform='scale(2.5)';
+    ring.style.width='60px'; ring.style.height='60px';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursor.style.transform='scale(1)';
+    ring.style.width='36px'; ring.style.height='36px';
+  });
+});
+
+// NAVBAR SCROLL
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// PARTICLE BACKGROUND
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let W,H,particles=[];
+function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize',resize);
+class Particle {
+  constructor(){
+    this.x=Math.random()*W; this.y=Math.random()*H;
+    this.vx=(Math.random()-0.5)*0.3; this.vy=(Math.random()-0.5)*0.3;
+    this.r=Math.random()*1.5+0.5;
+    this.alpha=Math.random()*0.5+0.1;
+    this.color=Math.random()>0.7?'240,180,41':'0,212,255';
+  }
+  update(){ this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>W)this.vx*=-1; if(this.y<0||this.y>H)this.vy*=-1; }
+  draw(){ ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fillStyle=`rgba(${this.color},${this.alpha})`; ctx.fill(); }
+}
+for(let i=0;i<80;i++) particles.push(new Particle());
+function drawConnections(){
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const d=Math.hypot(particles[i].x-particles[j].x,particles[i].y-particles[j].y);
+      if(d<120){ ctx.strokeStyle=`rgba(240,180,41,${0.15*(1-d/120)})`; ctx.lineWidth=0.5; ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.stroke(); }
+    }
+  }
+}
+function animateParticles(){
+  ctx.clearRect(0,0,W,H);
+  drawConnections();
+  particles.forEach(p=>{ p.update(); p.draw(); });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// COUNTER ANIMATION
+function animateCounter(el,target,suffix=''){
+  let start=0; const dur=2000; const startTime=performance.now();
+  function update(now){
+    const t=Math.min((now-startTime)/dur,1);
+    const val=Math.floor(t*t*(3-2*t)*target);
+    el.textContent=val+(suffix||'');
+    if(t<1) requestAnimationFrame(update);
+    else el.textContent=target+(suffix||'');
+  }
+  requestAnimationFrame(update);
+}
+
+// SCROLL REVEAL + TRIGGERS
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      // Counters
+      entry.target.querySelectorAll('[data-count]').forEach(el=>{
+        animateCounter(el,parseInt(el.dataset.count));
+      });
+      // Skill bars
+      entry.target.querySelectorAll('.skill-bar-fill[data-width]').forEach(bar=>{
+        setTimeout(()=>{ bar.style.width=bar.dataset.width+'%'; },200);
+      });
+    }
+  });
+},{threshold:0.1});
+
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// Also trigger skill bars when skills section is visible
+const skillObs=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.querySelectorAll('.skill-bar-fill[data-width]').forEach((bar,i)=>{
+        setTimeout(()=>{ bar.style.width=bar.dataset.width+'%'; },i*100+300);
+      });
+    }
+  });
+},{threshold:0.1});
+document.querySelectorAll('.skill-category').forEach(el=>skillObs.observe(el));
+
+// HERO COUNTERS (immediate)
+setTimeout(()=>{
+  document.querySelectorAll('.hero-stat-num[data-count]').forEach(el=>{
+    animateCounter(el,parseInt(el.dataset.count));
+  });
+},500);
+
+// TICKER CARD ANIMATION
+const tickers=document.querySelectorAll('.ticker-card .ticker-value');
+setInterval(()=>{
+  tickers.forEach(t=>{ t.style.opacity='0'; setTimeout(()=>{ t.style.opacity='1'; },300); });
+},4000);
+
+// FORM SUBMIT
+document.querySelector('.form-submit').addEventListener('click',function(){
+  const btn=this;
+  btn.textContent='Sending...';
+  setTimeout(()=>{ btn.textContent='Message Sent! ✓'; btn.style.background='var(--green)'; btn.style.color='var(--bg)'; },1200);
+});
+
+// SMOOTH ACTIVE NAV
+const sections=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  let current='';
+  sections.forEach(s=>{ if(window.scrollY>=s.offsetTop-200) current=s.id; });
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.style.color=a.getAttribute('href')==='#'+current?'var(--gold)':'';
+  });
+});
+</script>
+</body>
+</html>
